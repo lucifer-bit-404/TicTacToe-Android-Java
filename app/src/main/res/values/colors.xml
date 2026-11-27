@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="bg_dark">#F4F6FB</color>
+    <color name="bg_dark_2">#FFFFFF</color>
+    <color name="accent_purple">#673AB7</color>
+    <color name="accent_pink">#E91E63</color>
+
+    <color name="player_blue">#1967D2</color>
+    <color name="player_blue_glow">#1967D2</color>
+    <color name="player_blue_bg">#E8F0FE</color>
+
+    <color name="player_red">#D93025</color>
+    <color name="player_red_glow">#D93025</color>
+    <color name="player_red_bg">#FCE8E6</color>
+
+    <color name="cell_bg">#E8EAED</color>
+    <color name="cell_bg_pressed">#DADCE0</color>
+    <color name="cell_border">#20000000</color>
+
+    <color name="text_primary">#202124</color>
+    <color name="text_secondary">#5F6368</color>
+
+    <color name="gold">#D97706</color>
+    <color name="draw_grey">#757575</color>
+</resources>

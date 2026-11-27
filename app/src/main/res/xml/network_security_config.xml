@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- This app makes no network calls at all. This config exists purely to
+     enforce that cleartext traffic is disabled by policy, in case a future
+     optional backend feature is added. -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="false" />
+</network-security-config>

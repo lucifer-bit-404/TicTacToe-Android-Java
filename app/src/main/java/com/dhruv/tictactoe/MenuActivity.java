@@ -1,0 +1,223 @@
+package com.dhruv.tictactoe;
+
+import android.app.AlertDialog;
+import android.content.Intent;
+import android.net.Uri;
+import android.os.Bundle;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.widget.Button;
+import android.widget.EditText;
+import android.widget.ImageButton;
+import android.widget.RadioGroup;
+import android.widget.SeekBar;
+import android.widget.Switch;
+import android.widget.TextView;
+
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.appcompat.app.AppCompatDelegate;
+
+public class MenuActivity extends AppCompatActivity {
+
+    private RadioGroup rgMode;
+    private SeekBar sbRounds;
+    private TextView tvRoundsValue;
+    private EditText etPlayer1, etPlayer2;
+    private Prefs prefs;
+    private SoundManager soundManager;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_menu);
+
+        prefs = new Prefs(this);
+        soundManager = new SoundManager(this);
+
+        rgMode = findViewById(R.id.rgMode);
+        sbRounds = findViewById(R.id.sbRounds);
+        tvRoundsValue = findViewById(R.id.tvRoundsValue);
+        etPlayer1 = findViewById(R.id.etPlayer1);
+        etPlayer2 = findViewById(R.id.etPlayer2);
+        ImageButton btnBack = findViewById(R.id.btnBack);
+        ImageButton btnSettings = findViewById(R.id.btnSettings);
+        Button btnPlay = findViewById(R.id.btnPlay);
+
+        if (btnBack != null) {
+            btnBack.setOnClickListener(v -> {
+                soundManager.playTap();
+                finish();
+            });
+        }
+
+        rgMode.setOnCheckedChangeListener((group, checkedId) -> soundManager.playTap());
+
+        // SeekBar progress 0-9 maps to rounds 1-10
+        sbRounds.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            @Override
+            public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
+                tvRoundsValue.setText(String.valueOf(progress + 1));
+                if (fromUser) {
+                    soundManager.playTap();
+                }
+            }
+
+            @Override
+            public void onStartTrackingTouch(SeekBar seekBar) { }
+
+            @Override
+            public void onStopTrackingTouch(SeekBar seekBar) { }
+        });
+
+        btnSettings.setOnClickListener(v -> {
+            soundManager.playTap();
+            showSettingsDialog();
+        });
+
+        btnPlay.setOnClickListener(v -> {
+            soundManager.playTap();
+            startGame();
+        });
+    }
+
+    private void showSettingsDialog() {
+        View dialogView = LayoutInflater.from(this).inflate(R.layout.dialog_settings, null);
+        SeekBar sbVolume = dialogView.findViewById(R.id.sbVolume);
+        Switch switchVibration = dialogView.findViewById(R.id.switchVibration);
+        RadioGroup rgTheme = dialogView.findViewById(R.id.rgTheme);
+        View btnContactUs = dialogView.findViewById(R.id.btnContactUs);
+
+        final int initialVolume = prefs.getVolume();
+        final boolean initialVibration = prefs.isVibrationOn();
+        final int initialThemeMode = prefs.getThemeMode();
+
+        final int[] pendingVolume = { initialVolume };
+        final boolean[] pendingVibration = { initialVibration };
+        final int[] pendingThemeMode = { initialThemeMode };
+
+        sbVolume.setProgress(initialVolume);
+        switchVibration.setChecked(initialVibration);
+
+        if (initialThemeMode == AppCompatDelegate.MODE_NIGHT_YES) {
+            rgTheme.check(R.id.rbThemeDark);
+        } else if (initialThemeMode == AppCompatDelegate.MODE_NIGHT_NO) {
+            rgTheme.check(R.id.rbThemeLight);
+        } else {
+            rgTheme.check(R.id.rbThemeSystem);
+        }
+
+        sbVolume.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            @Override
+            public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
+                pendingVolume[0] = progress;
+                if (fromUser) soundManager.playTap();
+            }
+
+            @Override
+            public void onStartTrackingTouch(SeekBar seekBar) { }
+
+            @Override
+            public void onStopTrackingTouch(SeekBar seekBar) { }
+        });
+
+        switchVibration.setOnCheckedChangeListener((buttonView, isChecked) -> {
+            pendingVibration[0] = isChecked;
+            soundManager.playTap();
+        });
+
+        rgTheme.setOnCheckedChangeListener((group, checkedId) -> {
+            soundManager.playTap();
+            if (checkedId == R.id.rbThemeDark) {
+                pendingThemeMode[0] = AppCompatDelegate.MODE_NIGHT_YES;
+            } else if (checkedId == R.id.rbThemeLight) {
+                pendingThemeMode[0] = AppCompatDelegate.MODE_NIGHT_NO;
+            } else {
+                pendingThemeMode[0] = AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM;
+            }
+        });
+
+        if (btnContactUs != null) {
+            btnContactUs.setOnClickListener(v -> {
+                soundManager.playTap();
+                Intent emailIntent = new Intent(Intent.ACTION_SENDTO);
+                emailIntent.setData(Uri.parse("mailto:swarajpradhan514@gmail.com"));
+                emailIntent.putExtra(Intent.EXTRA_EMAIL, new String[]{"swarajpradhan514@gmail.com"});
+                emailIntent.putExtra(Intent.EXTRA_SUBJECT, "Tic Tac Toe Feedback / Support");
+                try {
+                    startActivity(Intent.createChooser(emailIntent, getString(R.string.contact_us)));
+                } catch (Exception ignored) { }
+            });
+        }
+
+        new AlertDialog.Builder(this)
+                .setView(dialogView)
+                .setPositiveButton(R.string.apply, (dialog, which) -> {
+                    soundManager.playTap();
+                    prefs.setVolume(pendingVolume[0]);
+                    prefs.setVibrationOn(pendingVibration[0]);
+                    if (pendingThemeMode[0] != prefs.getThemeMode()) {
+                        prefs.setThemeMode(pendingThemeMode[0]);
+                        AppCompatDelegate.setDefaultNightMode(pendingThemeMode[0]);
+                    }
+                })
+                .setNegativeButton(R.string.cancel, (dialog, which) -> {
+                    soundManager.playTap();
+                    dialog.dismiss();
+                })
+                .show();
+    }
+
+    private void startGame() {
+        String rawP1 = etPlayer1.getText() != null ? etPlayer1.getText().toString().trim() : "";
+        String rawP2 = etPlayer2.getText() != null ? etPlayer2.getText().toString().trim() : "";
+
+        // Mandatory player name check
+        if (rawP1.isEmpty()) {
+            etPlayer1.setError(getString(R.string.error_enter_player1));
+            etPlayer1.requestFocus();
+            return;
+        }
+
+        if (rawP2.isEmpty()) {
+            etPlayer2.setError(getString(R.string.error_enter_player2));
+            etPlayer2.requestFocus();
+            return;
+        }
+
+        int boardSize;
+        int checkedId = rgMode.getCheckedRadioButtonId();
+        if (checkedId == R.id.rbModerate) {
+            boardSize = 4;
+        } else if (checkedId == R.id.rbHard) {
+            boardSize = 5;
+        } else {
+            boardSize = 3;
+        }
+
+        int totalRounds = sbRounds.getProgress() + 1; // 1-10
+
+        String p1 = sanitizeName(rawP1, getString(R.string.default_player1));
+        String p2 = sanitizeName(rawP2, getString(R.string.default_player2));
+
+        Intent intent = new Intent(this, GameActivity.class);
+        intent.putExtra(GameActivity.EXTRA_BOARD_SIZE, boardSize);
+        intent.putExtra(GameActivity.EXTRA_TOTAL_ROUNDS, totalRounds);
+        intent.putExtra(GameActivity.EXTRA_PLAYER1_NAME, p1);
+        intent.putExtra(GameActivity.EXTRA_PLAYER2_NAME, p2);
+        startActivity(intent);
+    }
+
+    private String sanitizeName(String raw, String fallback) {
+        if (raw == null) return fallback;
+        String cleaned = raw.trim().replaceAll("\\p{Cntrl}", "");
+        if (cleaned.isEmpty()) return fallback;
+        if (cleaned.length() > 14) cleaned = cleaned.substring(0, 14);
+        return cleaned;
+    }
+
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        if (soundManager != null) soundManager.release();
+    }
+}

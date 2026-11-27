@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Tic Tac Toe</string>
+    <string name="start">START</string>
+    <string name="settings">Settings</string>
+    <string name="volume">Volume</string>
+    <string name="vibration">Vibration</string>
+    <string name="select_mode">Select Mode</string>
+    <string name="easy_3x3">Easy · 3x3</string>
+    <string name="moderate_4x4">Moderate · 4x4</string>
+    <string name="hard_5x5">Hard · 5x5</string>
+    <string name="number_of_rounds">Number of Rounds</string>
+    <string name="player_1_name">Player 1 name</string>
+    <string name="player_2_name">Player 2 name</string>
+    <string name="play">PLAY</string>
+    <string name="round_label">Round %1$d / %2$d</string>
+    <string name="turn_label">%1$s\'s Turn</string>
+    <string name="draw">DRAW!</string>
+    <string name="wins_round">%1$s wins this round!</string>
+    <string name="next_round">NEXT ROUND</string>
+    <string name="match_over">MATCH OVER</string>
+    <string name="winner_is">%1$s Wins the Match! 🏆</string>
+    <string name="match_drawn">Match Drawn!</string>
+    <string name="final_score">%1$s: %2$d   |   %3$s: %4$d</string>
+    <string name="play_again">PLAY AGAIN</string>
+    <string name="main_menu">MAIN MENU</string>
+    <string name="default_player1">Player 1</string>
+    <string name="default_player2">Player 2</string>
+
+    <!-- New & Updated string resources -->
+    <string name="back">Back</string>
+    <string name="give_up">GIVE UP</string>
+    <string name="give_up_title">Give Up?</string>
+    <string name="give_up_confirm_msg">%1$s, are you sure you want to give up?</string>
+    <string name="yes_give_up">Yes, Give Up</string>
+    <string name="cancel">Cancel</string>
+    <string name="theme">Theme</string>
+    <string name="theme_system">System Default</string>
+    <string name="theme_dark">Dark</string>
+    <string name="theme_light">Bright / Light</string>
+    <string name="error_enter_player1">Please enter Player 1 name!</string>
+    <string name="error_enter_player2">Please enter Player 2 name!</string>
+
+    <string name="game_modes">GAME MODES</string>
+    <string name="quit">QUIT</string>
+    <string name="quit_match_title">Quit Match?</string>
+    <string name="quit_match_msg">Are you sure you want to quit the match?</string>
+    <string name="yes">Yes</string>
+    <string name="no">No</string>
+    <string name="apply">Apply</string>
+
+    <!-- Additional requested strings -->
+    <string name="watermark_developer">Developed By: Mr. Rohan Pradhan</string>
+    <string name="no_dont_quit">No, don\'t quit</string>
+    <string name="yes_quit">Yes, quit</string>
+    <string name="contact_us">Contact Us</string>
+</resources>
