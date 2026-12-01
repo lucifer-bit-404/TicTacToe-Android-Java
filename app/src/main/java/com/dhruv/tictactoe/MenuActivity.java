@@ -9,6 +9,7 @@ import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.ImageButton;
+import android.widget.LinearLayout;
 import android.widget.RadioGroup;
 import android.widget.SeekBar;
 import android.widget.Switch;
@@ -20,11 +21,16 @@ import androidx.appcompat.app.AppCompatDelegate;
 public class MenuActivity extends AppCompatActivity {
 
     private RadioGroup rgMode;
+    private RadioGroup rgBotDifficulty;
+    private LinearLayout layoutBotDifficulty;
+    private TextView btnModeHuman, btnModeBot, tvBotOpponentBadge;
+    private TextView tvHighScoreValue, tvHighScoreMeta;
     private SeekBar sbRounds;
     private TextView tvRoundsValue;
     private EditText etPlayer1, etPlayer2;
     private Prefs prefs;
     private SoundManager soundManager;
+    private boolean isBotMode = false;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -35,6 +41,13 @@ public class MenuActivity extends AppCompatActivity {
         soundManager = new SoundManager(this);
 
         rgMode = findViewById(R.id.rgMode);
+        rgBotDifficulty = findViewById(R.id.rgBotDifficulty);
+        layoutBotDifficulty = findViewById(R.id.layoutBotDifficulty);
+        btnModeHuman = findViewById(R.id.btnModeHuman);
+        btnModeBot = findViewById(R.id.btnModeBot);
+        tvBotOpponentBadge = findViewById(R.id.tvBotOpponentBadge);
+        tvHighScoreValue = findViewById(R.id.tvHighScoreValue);
+        tvHighScoreMeta = findViewById(R.id.tvHighScoreMeta);
         sbRounds = findViewById(R.id.sbRounds);
         tvRoundsValue = findViewById(R.id.tvRoundsValue);
         etPlayer1 = findViewById(R.id.etPlayer1);
@@ -50,7 +63,25 @@ public class MenuActivity extends AppCompatActivity {
             });
         }
 
+        btnModeHuman.setOnClickListener(v -> {
+            soundManager.playTap();
+            setBotMode(false);
+        });
+
+        btnModeBot.setOnClickListener(v -> {
+            soundManager.playTap();
+            setBotMode(true);
+        });
+
+        rgBotDifficulty.setOnCheckedChangeListener((group, checkedId) -> {
+            soundManager.playTap();
+            updateBotOpponentBadge();
+        });
+
         rgMode.setOnCheckedChangeListener((group, checkedId) -> soundManager.playTap());
+
+        setBotMode(false);
+        refreshLocalLeaderboard();
 
         // SeekBar progress 0-9 maps to rounds 1-10
         sbRounds.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
@@ -167,6 +198,54 @@ public class MenuActivity extends AppCompatActivity {
                 .show();
     }
 
+    @Override
+    protected void onResume() {
+        super.onResume();
+        refreshLocalLeaderboard();
+    }
+
+    private void setBotMode(boolean botMode) {
+        isBotMode = botMode;
+        btnModeHuman.setBackgroundResource(botMode ? R.drawable.bg_panel : R.drawable.bg_mode_selected);
+        btnModeBot.setBackgroundResource(botMode ? R.drawable.bg_mode_selected : R.drawable.bg_panel);
+        layoutBotDifficulty.setVisibility(botMode ? View.VISIBLE : View.GONE);
+        etPlayer2.setVisibility(botMode ? View.GONE : View.VISIBLE);
+        tvBotOpponentBadge.setVisibility(botMode ? View.VISIBLE : View.GONE);
+        if (botMode) {
+            etPlayer2.setError(null);
+            updateBotOpponentBadge();
+        }
+    }
+
+    private void updateBotOpponentBadge() {
+        String diffLabel = BotAI.getDifficultyLabel(getSelectedBotDifficulty());
+        tvBotOpponentBadge.setText(getString(R.string.bot_opponent_badge, diffLabel));
+    }
+
+    private int getSelectedBotDifficulty() {
+        int id = rgBotDifficulty.getCheckedRadioButtonId();
+        if (id == R.id.rbBotIntermediate) return BotAI.DIFFICULTY_INTERMEDIATE;
+        if (id == R.id.rbBotExtreme) return BotAI.DIFFICULTY_EXTREME;
+        return BotAI.DIFFICULTY_EASY;
+    }
+
+    private void refreshLocalLeaderboard() {
+        int bestScore = prefs.getBotHighScore();
+        if (bestScore <= 0) {
+            tvHighScoreValue.setText(R.string.high_score_empty);
+            tvHighScoreMeta.setVisibility(View.GONE);
+        } else {
+            String holder = prefs.getBotHighHolder();
+            if (holder.isEmpty()) holder = getString(R.string.default_player1);
+            String diff = BotAI.getDifficultyLabel(prefs.getBotHighDifficulty());
+            int board = prefs.getBotHighBoardSize();
+            int wins = prefs.getBotMatchesWon();
+            tvHighScoreValue.setText(getString(R.string.high_score_value, bestScore));
+            tvHighScoreMeta.setText(getString(R.string.high_score_meta, holder, diff, board, wins));
+            tvHighScoreMeta.setVisibility(View.VISIBLE);
+        }
+    }
+
     private void startGame() {
         String rawP1 = etPlayer1.getText() != null ? etPlayer1.getText().toString().trim() : "";
         String rawP2 = etPlayer2.getText() != null ? etPlayer2.getText().toString().trim() : "";
@@ -178,7 +257,7 @@ public class MenuActivity extends AppCompatActivity {
             return;
         }
 
-        if (rawP2.isEmpty()) {
+        if (!isBotMode && rawP2.isEmpty()) {
             etPlayer2.setError(getString(R.string.error_enter_player2));
             etPlayer2.requestFocus();
             return;
@@ -195,15 +274,20 @@ public class MenuActivity extends AppCompatActivity {
         }
 
         int totalRounds = sbRounds.getProgress() + 1; // 1-10
+        int botDifficulty = getSelectedBotDifficulty();
 
         String p1 = sanitizeName(rawP1, getString(R.string.default_player1));
-        String p2 = sanitizeName(rawP2, getString(R.string.default_player2));
+        String p2 = isBotMode
+                ? getString(R.string.bot_name)
+                : sanitizeName(rawP2, getString(R.string.default_player2));
 
         Intent intent = new Intent(this, GameActivity.class);
         intent.putExtra(GameActivity.EXTRA_BOARD_SIZE, boardSize);
         intent.putExtra(GameActivity.EXTRA_TOTAL_ROUNDS, totalRounds);
         intent.putExtra(GameActivity.EXTRA_PLAYER1_NAME, p1);
         intent.putExtra(GameActivity.EXTRA_PLAYER2_NAME, p2);
+        intent.putExtra(GameActivity.EXTRA_IS_BOT_MODE, isBotMode);
+        intent.putExtra(GameActivity.EXTRA_BOT_DIFFICULTY, botDifficulty);
         startActivity(intent);
     }
 

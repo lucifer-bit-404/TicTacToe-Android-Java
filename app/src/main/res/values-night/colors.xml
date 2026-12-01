@@ -21,5 +21,7 @@
     <color name="text_secondary">#B0B3C7</color>
 
     <color name="gold">#FFD700</color>
+    <color name="gold_bg">#2B2410</color>
+    <color name="mode_selected_bg">#281E4A</color>
     <color name="draw_grey">#9E9E9E</color>
 </resources>

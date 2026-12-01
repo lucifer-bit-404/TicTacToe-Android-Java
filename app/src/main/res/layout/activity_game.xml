@@ -51,9 +51,9 @@
         android:layout_height="wrap_content"
         android:orientation="vertical"
         android:gravity="center"
-        android:padding="14dp"
+        android:padding="12dp"
         android:background="@drawable/bg_panel"
-        android:layout_marginTop="16dp"
+        android:layout_marginTop="12dp"
         app:layout_constraintTop_toBottomOf="@id/btnGiveUp"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toStartOf="@id/cardPlayer2"
@@ -63,7 +63,7 @@
             android:id="@+id/dotPlayer1"
             android:layout_width="14dp"
             android:layout_height="14dp"
-            android:layout_marginBottom="6dp" />
+            android:layout_marginBottom="4dp" />
 
         <TextView
             android:id="@+id/tvPlayer1Name"
@@ -81,6 +81,21 @@
             android:textColor="@color/text_secondary"
             android:textSize="22sp"
             android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/tvReactionP1"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:paddingStart="10dp"
+            android:paddingEnd="10dp"
+            android:paddingTop="3dp"
+            android:paddingBottom="3dp"
+            android:background="@drawable/bg_mode_selected"
+            android:textColor="@color/text_primary"
+            android:textSize="13sp"
+            android:textStyle="bold"
+            android:visibility="gone" />
     </LinearLayout>
 
     <!-- Player 2 card -->
@@ -90,9 +105,9 @@
         android:layout_height="wrap_content"
         android:orientation="vertical"
         android:gravity="center"
-        android:padding="14dp"
+        android:padding="12dp"
         android:background="@drawable/bg_panel"
-        android:layout_marginTop="16dp"
+        android:layout_marginTop="12dp"
         app:layout_constraintTop_toBottomOf="@id/btnGiveUp"
         app:layout_constraintStart_toEndOf="@id/cardPlayer1"
         app:layout_constraintEnd_toEndOf="parent"
@@ -102,7 +117,7 @@
             android:id="@+id/dotPlayer2"
             android:layout_width="14dp"
             android:layout_height="14dp"
-            android:layout_marginBottom="6dp" />
+            android:layout_marginBottom="4dp" />
 
         <TextView
             android:id="@+id/tvPlayer2Name"
@@ -120,7 +135,106 @@
             android:textColor="@color/text_secondary"
             android:textSize="22sp"
             android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/tvReactionP2"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:paddingStart="10dp"
+            android:paddingEnd="10dp"
+            android:paddingTop="3dp"
+            android:paddingBottom="3dp"
+            android:background="@drawable/bg_mode_selected"
+            android:textColor="@color/text_primary"
+            android:textSize="13sp"
+            android:textStyle="bold"
+            android:visibility="gone" />
     </LinearLayout>
+
+    <androidx.constraintlayout.widget.Barrier
+        android:id="@+id/barrierCards"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        app:barrierDirection="bottom"
+        app:constraint_referenced_ids="cardPlayer1,cardPlayer2" />
+
+    <!-- Emoji reaction bars on BOTH players' sides (Human vs Human mode ONLY) -->
+    <LinearLayout
+        android:id="@+id/layoutEmojiSection"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:layout_marginTop="8dp"
+        android:visibility="gone"
+        app:layout_constraintTop_toBottomOf="@id/barrierCards"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent">
+
+        <GridLayout
+            android:id="@+id/gridEmojiP1"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:columnCount="4"
+            android:rowCount="2"
+            android:background="@drawable/bg_panel"
+            android:padding="6dp"
+            android:layout_marginEnd="6dp" />
+
+        <GridLayout
+            android:id="@+id/gridEmojiP2"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:columnCount="4"
+            android:rowCount="2"
+            android:background="@drawable/bg_panel"
+            android:padding="6dp"
+            android:layout_marginStart="6dp" />
+    </LinearLayout>
+
+    <!-- Bot Score & Device Best indicator (Human vs Bot mode ONLY) -->
+    <LinearLayout
+        android:id="@+id/layoutBotScoreBar"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:background="@drawable/bg_high_score_card"
+        android:paddingStart="14dp"
+        android:paddingEnd="14dp"
+        android:paddingTop="8dp"
+        android:paddingBottom="8dp"
+        android:layout_marginTop="10dp"
+        android:visibility="gone"
+        app:layout_constraintTop_toBottomOf="@id/barrierCards"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent">
+
+        <TextView
+            android:id="@+id/tvBotLiveScore"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:textColor="@color/text_primary"
+            android:textSize="13sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/tvBotDeviceBest"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textColor="@color/gold"
+            android:textSize="13sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+
+    <androidx.constraintlayout.widget.Barrier
+        android:id="@+id/barrierSubPanel"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        app:barrierDirection="bottom"
+        app:constraint_referenced_ids="layoutEmojiSection,layoutBotScoreBar" />
 
     <TextView
         android:id="@+id/tvTurn"
@@ -129,8 +243,8 @@
         android:textColor="@color/text_primary"
         android:textSize="16sp"
         android:textStyle="bold"
-        android:layout_marginTop="18dp"
-        app:layout_constraintTop_toBottomOf="@id/cardPlayer1"
+        android:layout_marginTop="12dp"
+        app:layout_constraintTop_toBottomOf="@id/barrierSubPanel"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent" />
 
@@ -138,13 +252,34 @@
         android:id="@+id/gridBoard"
         android:layout_width="0dp"
         android:layout_height="0dp"
-        android:layout_marginTop="20dp"
-        android:layout_marginBottom="16dp"
+        android:layout_marginTop="12dp"
+        android:layout_marginBottom="12dp"
+        app:layout_constrainedWidth="true"
+        app:layout_constrainedHeight="true"
         app:layout_constraintTop_toBottomOf="@id/tvTurn"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintDimensionRatio="1:1" />
+
+    <!-- Animated mid-match New High Score Congratulations banner -->
+    <TextView
+        android:id="@+id/tvNewHighScoreBanner"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:text="@string/new_high_score_toast"
+        android:textColor="@color/gold"
+        android:textSize="15sp"
+        android:textStyle="bold"
+        android:gravity="center"
+        android:padding="14dp"
+        android:background="@drawable/bg_high_score_card"
+        android:elevation="16dp"
+        android:visibility="gone"
+        app:layout_constraintTop_toBottomOf="@id/tvTurn"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintWidth_percent="0.9" />
 
     <!-- Round-end overlay -->
     <LinearLayout

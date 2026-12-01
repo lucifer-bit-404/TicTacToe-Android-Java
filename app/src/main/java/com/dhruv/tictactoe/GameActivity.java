@@ -1,14 +1,18 @@
 package com.dhruv.tictactoe;
 
 import android.animation.ArgbEvaluator;
+import android.animation.ObjectAnimator;
 import android.animation.ValueAnimator;
 import android.app.AlertDialog;
 import android.content.Intent;
 import android.graphics.Color;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.view.Gravity;
 import android.view.View;
 import android.view.animation.AnimationUtils;
+import android.view.animation.OvershootInterpolator;
 import android.widget.Button;
 import android.widget.GridLayout;
 import android.widget.ImageButton;
@@ -28,40 +32,64 @@ public class GameActivity extends AppCompatActivity {
     public static final String EXTRA_TOTAL_ROUNDS = "extra_total_rounds";
     public static final String EXTRA_PLAYER1_NAME = "extra_player1_name";
     public static final String EXTRA_PLAYER2_NAME = "extra_player2_name";
+    public static final String EXTRA_IS_BOT_MODE = "extra_is_bot_mode";
+    public static final String EXTRA_BOT_DIFFICULTY = "extra_bot_difficulty";
 
     private static final int PLAYER_ONE = 1;
     private static final int PLAYER_TWO = 2;
+    private static final long BOT_THINK_DELAY_MS = 450L;
+    private static final long REACTION_DISPLAY_MS = 1800L;
+
+    private static final String[] REACTION_EMOJIS = {
+            "😡", "😜", "😏", "😄", "😈", "😱", "🔥", "👏"
+    };
+    private static final int[] REACTION_LABEL_RES = {
+            R.string.emo_anger, R.string.emo_tease, R.string.emo_smirk, R.string.emo_happy,
+            R.string.emo_revenge, R.string.emo_shock, R.string.emo_fire, R.string.emo_respect
+    };
 
     private final SecureRandom random = new SecureRandom();
+    private final Handler handler = new Handler(Looper.getMainLooper());
 
     private int boardSize;
     private int totalRounds;
     private int currentRound = 1;
     private String player1Name, player2Name;
+    private boolean isBotMode = false;
+    private int botDifficulty = BotAI.DIFFICULTY_EASY;
 
     private int scoreP1 = 0, scoreP2 = 0, draws = 0;
+    private int prevDeviceHighScore = 0;
+    private boolean highScoreBeatenMidMatch = false;
+    private boolean botMoveScheduled = false;
 
-    // 0 = empty, 1 = player1's mark, 2 = player2's mark
+    // 0 = empty, 1 = player1's mark, 2 = player2's (or bot's) mark
     private int[][] board;
     private TextView[][] cellViews;
 
-    private char symbolP1 = 0, symbolP2 = 0; // assigned fresh each round on start
-    private boolean isBlueP1; // true if player 1 is the "blue" side for the whole match
+    private char symbolP1 = 0, symbolP2 = 0;
+    private boolean isBlueP1;
     private int roundStarter = PLAYER_ONE;
     private int currentTurn = PLAYER_ONE;
     private boolean roundActive = true;
 
     private ConstraintLayout rootGame;
-    private GridLayout gridBoard;
+    private GridLayout gridBoard, gridEmojiP1, gridEmojiP2;
     private TextView tvRound, tvTurn, tvPlayer1Name, tvPlayer1Score, tvPlayer2Name, tvPlayer2Score, tvRoundResult;
-    private LinearLayout cardPlayer1, cardPlayer2, overlayRoundEnd;
+    private TextView tvReactionP1, tvReactionP2, tvBotLiveScore, tvBotDeviceBest, tvNewHighScoreBanner;
+    private LinearLayout cardPlayer1, cardPlayer2, overlayRoundEnd, layoutEmojiSection, layoutBotScoreBar;
     private View dotPlayer1, dotPlayer2;
     private Button btnNextRound;
     private ImageButton btnBackToMenu;
     private Button btnGiveUp, btnQuitRoundOverlay;
 
     private SoundManager soundManager;
+    private Prefs prefs;
+    private BotAI botAI;
     private int currentBgColor = 0;
+
+    private Runnable hideReactionP1Runnable;
+    private Runnable hideReactionP2Runnable;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -70,17 +98,28 @@ public class GameActivity extends AppCompatActivity {
 
         boardSize = clamp(getIntentExtraSafe(EXTRA_BOARD_SIZE, 3), 3, 5);
         totalRounds = clamp(getIntentExtraSafe(EXTRA_TOTAL_ROUNDS, 3), 1, 10);
+        isBotMode = getIntent() != null && getIntent().getBooleanExtra(EXTRA_IS_BOT_MODE, false);
+        botDifficulty = clamp(getIntentExtraSafe(EXTRA_BOT_DIFFICULTY, BotAI.DIFFICULTY_EASY),
+                BotAI.DIFFICULTY_EASY, BotAI.DIFFICULTY_EXTREME);
         player1Name = getIntentStringSafe(EXTRA_PLAYER1_NAME, getString(R.string.default_player1));
-        player2Name = getIntentStringSafe(EXTRA_PLAYER2_NAME, getString(R.string.default_player2));
+        player2Name = isBotMode
+                ? getString(R.string.bot_name)
+                : getIntentStringSafe(EXTRA_PLAYER2_NAME, getString(R.string.default_player2));
 
         soundManager = new SoundManager(this);
+        prefs = new Prefs(this);
+        botAI = new BotAI();
+        prevDeviceHighScore = prefs.getBotHighScore();
 
         bindViews();
+        configureModePanels();
 
         if (savedInstanceState != null) {
             boardSize = savedInstanceState.getInt("boardSize", 3);
             totalRounds = savedInstanceState.getInt("totalRounds", 3);
             currentRound = savedInstanceState.getInt("currentRound", 1);
+            isBotMode = savedInstanceState.getBoolean("isBotMode", false);
+            botDifficulty = savedInstanceState.getInt("botDifficulty", BotAI.DIFFICULTY_EASY);
             player1Name = savedInstanceState.getString("player1Name", getString(R.string.default_player1));
             player2Name = savedInstanceState.getString("player2Name", getString(R.string.default_player2));
             scoreP1 = savedInstanceState.getInt("scoreP1", 0);
@@ -92,7 +131,10 @@ public class GameActivity extends AppCompatActivity {
             roundStarter = savedInstanceState.getInt("roundStarter", PLAYER_ONE);
             currentTurn = savedInstanceState.getInt("currentTurn", PLAYER_ONE);
             roundActive = savedInstanceState.getBoolean("roundActive", true);
+            prevDeviceHighScore = savedInstanceState.getInt("prevDeviceHighScore", prevDeviceHighScore);
+            highScoreBeatenMidMatch = savedInstanceState.getBoolean("highScoreBeatenMidMatch", false);
 
+            configureModePanels();
             tintDot(dotPlayer1, isBlueP1);
             tintDot(dotPlayer2, !isBlueP1);
 
@@ -111,7 +153,7 @@ public class GameActivity extends AppCompatActivity {
         btnNextRound.setOnClickListener(v -> {
             overlayRoundEnd.setVisibility(View.GONE);
             if (currentRound >= totalRounds) {
-                goToResult();
+                goToResult(false);
             } else {
                 currentRound++;
                 roundStarter = (roundStarter == PLAYER_ONE) ? PLAYER_TWO : PLAYER_ONE;
@@ -132,6 +174,127 @@ public class GameActivity extends AppCompatActivity {
         }
     }
 
+    private void configureModePanels() {
+        if (isBotMode) {
+            layoutEmojiSection.setVisibility(View.GONE);
+            layoutBotScoreBar.setVisibility(View.VISIBLE);
+            updateBotScoreBar();
+        } else {
+            layoutBotScoreBar.setVisibility(View.GONE);
+            layoutEmojiSection.setVisibility(View.VISIBLE);
+            populateEmojiPad(gridEmojiP1, true);
+            populateEmojiPad(gridEmojiP2, false);
+        }
+    }
+
+    private void populateEmojiPad(GridLayout pad, boolean isPlayerOne) {
+        if (pad.getChildCount() > 0) return;
+        float density = getResources().getDisplayMetrics().density;
+        int margin = (int) (2 * density);
+
+        for (int i = 0; i < REACTION_EMOJIS.length; i++) {
+            final String emoji = REACTION_EMOJIS[i];
+            final String label = getString(REACTION_LABEL_RES[i]);
+
+            TextView btn = new TextView(this);
+            btn.setText(emoji);
+            btn.setTextSize(17);
+            btn.setGravity(Gravity.CENTER);
+            btn.setContentDescription(label);
+            btn.setBackgroundResource(R.drawable.bg_cell_selector);
+            btn.setPadding(0, (int) (3 * density), 0, (int) (3 * density));
+
+            GridLayout.LayoutParams lp = new GridLayout.LayoutParams();
+            lp.width = 0;
+            lp.height = GridLayout.LayoutParams.WRAP_CONTENT;
+            lp.columnSpec = GridLayout.spec(i % 4, 1f);
+            lp.rowSpec = GridLayout.spec(i / 4);
+            lp.setMargins(margin, margin, margin, margin);
+            btn.setLayoutParams(lp);
+
+            btn.setOnClickListener(v -> showEmojiReaction(isPlayerOne, emoji, label));
+            pad.addView(btn);
+        }
+    }
+
+    private void showEmojiReaction(boolean isPlayerOne, String emoji, String label) {
+        soundManager.playTap();
+        TextView target = isPlayerOne ? tvReactionP1 : tvReactionP2;
+        if (target == null) return;
+
+        Runnable oldHide = isPlayerOne ? hideReactionP1Runnable : hideReactionP2Runnable;
+        if (oldHide != null) handler.removeCallbacks(oldHide);
+
+        target.animate().cancel();
+        target.setText(emoji + " " + label);
+        target.setAlpha(1f);
+        target.setScaleX(0.4f);
+        target.setScaleY(0.4f);
+        target.setTranslationY(8f);
+        target.setVisibility(View.VISIBLE);
+
+        target.animate()
+                .scaleX(1f)
+                .scaleY(1f)
+                .translationY(0f)
+                .setDuration(260)
+                .setInterpolator(new OvershootInterpolator())
+                .start();
+
+        Runnable hideTask = () -> target.animate()
+                .alpha(0f)
+                .translationY(-10f)
+                .setDuration(280)
+                .withEndAction(() -> target.setVisibility(View.GONE))
+                .start();
+
+        if (isPlayerOne) hideReactionP1Runnable = hideTask;
+        else hideReactionP2Runnable = hideTask;
+
+        handler.postDelayed(hideTask, REACTION_DISPLAY_MS);
+    }
+
+    private void updateBotScoreBar() {
+        if (!isBotMode) return;
+        int liveScore = BotAI.calculateMatchScore(scoreP1, scoreP2, botDifficulty, boardSize);
+        tvBotLiveScore.setText(getString(R.string.bot_live_score, liveScore));
+        tvBotDeviceBest.setText(getString(R.string.bot_device_best, prevDeviceHighScore));
+    }
+
+    private void showNewHighScoreBanner() {
+        if (tvNewHighScoreBanner == null) return;
+        soundManager.playWin();
+        tvNewHighScoreBanner.animate().cancel();
+        tvNewHighScoreBanner.setVisibility(View.VISIBLE);
+        tvNewHighScoreBanner.setAlpha(0f);
+        tvNewHighScoreBanner.setScaleX(0.75f);
+        tvNewHighScoreBanner.setScaleY(0.75f);
+
+        tvNewHighScoreBanner.animate()
+                .alpha(1f)
+                .scaleX(1.04f)
+                .scaleY(1.04f)
+                .setDuration(350)
+                .setInterpolator(new OvershootInterpolator())
+                .withEndAction(() -> {
+                    ObjectAnimator pulse = ObjectAnimator.ofFloat(tvNewHighScoreBanner, "scaleX", 1.04f, 0.98f, 1.04f);
+                    pulse.setDuration(600);
+                    pulse.setRepeatCount(2);
+                    pulse.start();
+
+                    handler.postDelayed(() -> {
+                        if (tvNewHighScoreBanner != null) {
+                            tvNewHighScoreBanner.animate()
+                                    .alpha(0f)
+                                    .setDuration(400)
+                                    .withEndAction(() -> tvNewHighScoreBanner.setVisibility(View.GONE))
+                                    .start();
+                        }
+                    }, 2200);
+                })
+                .start();
+    }
+
     @Override
     public void onBackPressed() {
         showQuitMatchDialog();
@@ -142,7 +305,6 @@ public class GameActivity extends AppCompatActivity {
                 .setTitle(R.string.quit_match_title)
                 .setMessage(R.string.quit_match_msg)
                 .setPositiveButton(R.string.yes, (dialog, which) -> {
-                    // Quit during match -> Nobody wins! Go straight to Game Modes setup page
                     Intent intent = new Intent(GameActivity.this, MenuActivity.class);
                     intent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
                     startActivity(intent);
@@ -156,9 +318,7 @@ public class GameActivity extends AppCompatActivity {
         new AlertDialog.Builder(this)
                 .setTitle(R.string.quit_match_title)
                 .setMessage(R.string.quit_match_msg)
-                .setPositiveButton(R.string.yes_quit, (dialog, which) -> {
-                    goToResult();
-                })
+                .setPositiveButton(R.string.yes_quit, (dialog, which) -> goToResult(false))
                 .setNegativeButton(R.string.no_dont_quit, (dialog, which) -> dialog.dismiss())
                 .show();
     }
@@ -169,6 +329,8 @@ public class GameActivity extends AppCompatActivity {
         outState.putInt("boardSize", boardSize);
         outState.putInt("totalRounds", totalRounds);
         outState.putInt("currentRound", currentRound);
+        outState.putBoolean("isBotMode", isBotMode);
+        outState.putInt("botDifficulty", botDifficulty);
         outState.putString("player1Name", player1Name);
         outState.putString("player2Name", player2Name);
         outState.putInt("scoreP1", scoreP1);
@@ -180,6 +342,8 @@ public class GameActivity extends AppCompatActivity {
         outState.putInt("roundStarter", roundStarter);
         outState.putInt("currentTurn", currentTurn);
         outState.putBoolean("roundActive", roundActive);
+        outState.putInt("prevDeviceHighScore", prevDeviceHighScore);
+        outState.putBoolean("highScoreBeatenMidMatch", highScoreBeatenMidMatch);
 
         if (board != null) {
             int[] flat = new int[boardSize * boardSize];
@@ -194,12 +358,13 @@ public class GameActivity extends AppCompatActivity {
     }
 
     private void updatePlayerNameLabels() {
+        String p2Label = isBotMode ? ("🤖 " + player2Name) : player2Name;
         if (symbolP1 != 0 && symbolP2 != 0) {
             tvPlayer1Name.setText(player1Name + " (" + symbolP1 + ")");
-            tvPlayer2Name.setText(player2Name + " (" + symbolP2 + ")");
+            tvPlayer2Name.setText(p2Label + " (" + symbolP2 + ")");
         } else {
             tvPlayer1Name.setText(player1Name);
-            tvPlayer2Name.setText(player2Name);
+            tvPlayer2Name.setText(p2Label);
         }
     }
 
@@ -210,6 +375,7 @@ public class GameActivity extends AppCompatActivity {
         tvRound.setText(getString(R.string.round_label, currentRound, totalRounds));
         updatePlayerNameLabels();
         updateScoreLabels();
+        updateBotScoreBar();
         buildBoardUi();
         updateTurnUi();
 
@@ -229,6 +395,8 @@ public class GameActivity extends AppCompatActivity {
                 }
             }
         }
+
+        maybeScheduleBotMove();
     }
 
     private void bindViews() {
@@ -239,10 +407,19 @@ public class GameActivity extends AppCompatActivity {
         tvPlayer1Score = findViewById(R.id.tvPlayer1Score);
         tvPlayer2Name = findViewById(R.id.tvPlayer2Name);
         tvPlayer2Score = findViewById(R.id.tvPlayer2Score);
+        tvReactionP1 = findViewById(R.id.tvReactionP1);
+        tvReactionP2 = findViewById(R.id.tvReactionP2);
+        tvBotLiveScore = findViewById(R.id.tvBotLiveScore);
+        tvBotDeviceBest = findViewById(R.id.tvBotDeviceBest);
+        tvNewHighScoreBanner = findViewById(R.id.tvNewHighScoreBanner);
         cardPlayer1 = findViewById(R.id.cardPlayer1);
         cardPlayer2 = findViewById(R.id.cardPlayer2);
         dotPlayer1 = findViewById(R.id.dotPlayer1);
         dotPlayer2 = findViewById(R.id.dotPlayer2);
+        layoutEmojiSection = findViewById(R.id.layoutEmojiSection);
+        layoutBotScoreBar = findViewById(R.id.layoutBotScoreBar);
+        gridEmojiP1 = findViewById(R.id.gridEmojiP1);
+        gridEmojiP2 = findViewById(R.id.gridEmojiP2);
         gridBoard = findViewById(R.id.gridBoard);
         overlayRoundEnd = findViewById(R.id.overlayRoundEnd);
         tvRoundResult = findViewById(R.id.tvRoundResult);
@@ -253,18 +430,22 @@ public class GameActivity extends AppCompatActivity {
     }
 
     private void showGiveUpDialog() {
-        String activePlayer = (currentTurn == PLAYER_ONE) ? player1Name : player2Name;
+        String msg = isBotMode
+                ? getString(R.string.give_up_bot_msg, player1Name)
+                : getString(R.string.give_up_confirm_msg, (currentTurn == PLAYER_ONE) ? player1Name : player2Name);
+
         new AlertDialog.Builder(this)
                 .setTitle(R.string.give_up_title)
-                .setMessage(getString(R.string.give_up_confirm_msg, activePlayer))
+                .setMessage(msg)
                 .setPositiveButton(R.string.yes_give_up, (dialog, which) -> {
-                    // Active player surrenders -> Opponent player gets match win
-                    if (currentTurn == PLAYER_ONE) {
+                    roundActive = false;
+                    handler.removeCallbacksAndMessages(null);
+                    if (isBotMode || currentTurn == PLAYER_ONE) {
                         scoreP2 = Math.max(scoreP2, scoreP1 + 1);
                     } else {
                         scoreP1 = Math.max(scoreP1, scoreP2 + 1);
                     }
-                    goToResult();
+                    goToResult(true);
                 })
                 .setNegativeButton(R.string.cancel, (dialog, which) -> dialog.dismiss())
                 .show();
@@ -277,6 +458,7 @@ public class GameActivity extends AppCompatActivity {
     }
 
     private void startNewRound() {
+        botMoveScheduled = false;
         board = new int[boardSize][boardSize];
         cellViews = new TextView[boardSize][boardSize];
 
@@ -290,8 +472,10 @@ public class GameActivity extends AppCompatActivity {
         tvRound.setText(getString(R.string.round_label, currentRound, totalRounds));
         updatePlayerNameLabels();
         updateScoreLabels();
+        updateBotScoreBar();
         buildBoardUi();
         updateTurnUi();
+        maybeScheduleBotMove();
     }
 
     private void buildBoardUi() {
@@ -328,6 +512,12 @@ public class GameActivity extends AppCompatActivity {
 
     private void onCellClicked(int row, int col) {
         if (!roundActive) return;
+        if (isBotMode && currentTurn == PLAYER_TWO) return; // Lock board during Bot's turn
+        applyMove(row, col);
+    }
+
+    private void applyMove(int row, int col) {
+        if (!roundActive) return;
         if (board[row][col] != 0) return;
 
         board[row][col] = currentTurn;
@@ -351,6 +541,22 @@ public class GameActivity extends AppCompatActivity {
 
         currentTurn = (currentTurn == PLAYER_ONE) ? PLAYER_TWO : PLAYER_ONE;
         updateTurnUi();
+        maybeScheduleBotMove();
+    }
+
+    private void maybeScheduleBotMove() {
+        if (!isBotMode || !roundActive || currentTurn != PLAYER_TWO || botMoveScheduled) return;
+        botMoveScheduled = true;
+        tvTurn.setText(getString(R.string.bot_thinking, player2Name));
+
+        handler.postDelayed(() -> {
+            botMoveScheduled = false;
+            if (!roundActive || isFinishing() || isDestroyed() || currentTurn != PLAYER_TWO) return;
+            int[] move = botAI.chooseMove(board, boardSize, PLAYER_TWO, PLAYER_ONE, botDifficulty);
+            if (move != null) {
+                applyMove(move[0], move[1]);
+            }
+        }, BOT_THINK_DELAY_MS);
     }
 
     private boolean isCurrentTurnBlue() {
@@ -372,7 +578,6 @@ public class GameActivity extends AppCompatActivity {
                 ? (isBlueP1 ? R.drawable.bg_card_glow_red : R.drawable.bg_card_glow_blue)
                 : R.drawable.bg_panel);
 
-        // Smooth background color update depending on which player's turn it is
         int targetColor = ContextCompat.getColor(this,
                 turnIsBlue ? R.color.player_blue_bg : R.color.player_red_bg);
         animateBackgroundColor(targetColor);
@@ -406,21 +611,18 @@ public class GameActivity extends AppCompatActivity {
     private int[][] findWinningLine(int lastRow, int lastCol) {
         int player = board[lastRow][lastCol];
 
-        // Row
         boolean rowWin = true;
         for (int c = 0; c < boardSize; c++) {
             if (board[lastRow][c] != player) { rowWin = false; break; }
         }
         if (rowWin) return lineCoords(true, lastRow, -1);
 
-        // Column
         boolean colWin = true;
         for (int r = 0; r < boardSize; r++) {
             if (board[r][lastCol] != player) { colWin = false; break; }
         }
         if (colWin) return lineCoords(false, -1, lastCol);
 
-        // Main diagonal
         if (lastRow == lastCol) {
             boolean diagWin = true;
             for (int i = 0; i < boardSize; i++) {
@@ -429,7 +631,6 @@ public class GameActivity extends AppCompatActivity {
             if (diagWin) return diagonalCoords(true);
         }
 
-        // Anti-diagonal
         if (lastRow + lastCol == boardSize - 1) {
             boolean antiWin = true;
             for (int i = 0; i < boardSize; i++) {
@@ -484,12 +685,19 @@ public class GameActivity extends AppCompatActivity {
             winnerName = player2Name;
         }
         updateScoreLabels();
+        updateBotScoreBar();
+
+        if (isBotMode && winner == PLAYER_ONE && !highScoreBeatenMidMatch) {
+            int liveScore = BotAI.calculateMatchScore(scoreP1, scoreP2, botDifficulty, boardSize);
+            if (liveScore > 0 && liveScore > prevDeviceHighScore) {
+                highScoreBeatenMidMatch = true;
+                showNewHighScoreBanner();
+            }
+        }
 
         if (currentRound >= totalRounds) {
-            // Final round of the match: Direct transition to Celebration Winner Screen! No overlay prompt.
-            gridBoard.postDelayed(this::goToResult, 1000);
+            handler.postDelayed(() -> goToResult(false), 1000);
         } else {
-            // Multi-round match with remaining rounds: Show overlay with Next Round & Quit options
             tvRoundResult.setText(getString(R.string.wins_round, winnerName));
             btnNextRound.setText(R.string.next_round);
             overlayRoundEnd.setVisibility(View.VISIBLE);
@@ -503,10 +711,8 @@ public class GameActivity extends AppCompatActivity {
         soundManager.playDraw();
 
         if (currentRound >= totalRounds) {
-            // Final round of the match: Direct transition to Result Screen! No overlay prompt.
-            gridBoard.postDelayed(this::goToResult, 1000);
+            handler.postDelayed(() -> goToResult(false), 1000);
         } else {
-            // Multi-round match with remaining rounds: Show overlay with Next Round & Quit options
             tvRoundResult.setText(R.string.draw);
             btnNextRound.setText(R.string.next_round);
             overlayRoundEnd.setVisibility(View.VISIBLE);
@@ -514,12 +720,32 @@ public class GameActivity extends AppCompatActivity {
         }
     }
 
-    private void goToResult() {
+    private void goToResult(boolean gaveUp) {
+        int botScore = 0;
+        boolean isNewHighScore = false;
+
+        if (isBotMode) {
+            if (!gaveUp) {
+                botScore = BotAI.calculateMatchScore(scoreP1, scoreP2, botDifficulty, boardSize);
+                isNewHighScore = prefs.recordBotMatch(
+                        botScore, player1Name, botDifficulty, boardSize, scoreP1 > scoreP2);
+            } else {
+                prefs.recordBotMatch(0, player1Name, botDifficulty, boardSize, false);
+            }
+        }
+
         Intent intent = new Intent(this, ResultActivity.class);
         intent.putExtra(ResultActivity.EXTRA_PLAYER1_NAME, player1Name);
         intent.putExtra(ResultActivity.EXTRA_PLAYER2_NAME, player2Name);
         intent.putExtra(ResultActivity.EXTRA_SCORE_P1, scoreP1);
         intent.putExtra(ResultActivity.EXTRA_SCORE_P2, scoreP2);
+        intent.putExtra(ResultActivity.EXTRA_IS_BOT_MODE, isBotMode);
+        intent.putExtra(ResultActivity.EXTRA_BOT_DIFFICULTY, botDifficulty);
+        intent.putExtra(ResultActivity.EXTRA_BOT_SCORE, botScore);
+        intent.putExtra(ResultActivity.EXTRA_PREV_HIGH_SCORE, prevDeviceHighScore);
+        intent.putExtra(ResultActivity.EXTRA_IS_NEW_HIGH_SCORE, isNewHighScore);
+        intent.putExtra(EXTRA_BOARD_SIZE, boardSize);
+        intent.putExtra(EXTRA_TOTAL_ROUNDS, totalRounds);
         startActivity(intent);
         finish();
     }
@@ -541,6 +767,7 @@ public class GameActivity extends AppCompatActivity {
     @Override
     protected void onDestroy() {
         super.onDestroy();
+        handler.removeCallbacksAndMessages(null);
         if (soundManager != null) soundManager.release();
     }
 }

@@ -54,4 +54,42 @@
     <string name="no_dont_quit">No, don\'t quit</string>
     <string name="yes_quit">Yes, quit</string>
     <string name="contact_us">Contact Us</string>
+
+    <!-- Bot mode, Local Leaderboard & Emoji reactions -->
+    <string name="play_mode_label">Play Mode</string>
+    <string name="mode_human_vs_human">👥 Human vs Human</string>
+    <string name="mode_human_vs_bot">🤖 Human vs Bot</string>
+    <string name="bot_difficulty_label">Bot Difficulty</string>
+    <string name="bot_diff_easy">Easy  (~7/10 Human Win)</string>
+    <string name="bot_diff_intermediate">Intermediate  (~4/10 Human Win)</string>
+    <string name="bot_diff_extreme">Extreme  (~1-2/10 Human Win)</string>
+    <string name="board_size_label">Board Size</string>
+    <string name="board_3x3">3x3 · Classic</string>
+    <string name="board_4x4">4x4 · Medium</string>
+    <string name="board_5x5">5x5 · Large</string>
+    <string name="bot_name">Bot</string>
+    <string name="bot_opponent_badge">Opponent: 🤖 Bot (%1$s)</string>
+    <string name="bot_thinking">🤖 %1$s is thinking…</string>
+    <string name="give_up_bot_msg">%1$s, are you sure you want to give up? Bot will win the match.</string>
+
+    <string name="local_leaderboard_title">LOCAL LEADERBOARD</string>
+    <string name="device_locked_badge">🔒 Device Only</string>
+    <string name="high_score_empty">No Bot High Score yet — Beat the Bot to set a record!</string>
+    <string name="high_score_value">🏆 High Score: %1$d pts</string>
+    <string name="high_score_meta">%1$s  •  %2$s  •  %3$dx%3$d  •  Bot Wins: %4$d</string>
+
+    <string name="bot_live_score">Score: %1$d pts</string>
+    <string name="bot_device_best">🏆 Best: %1$d pts</string>
+    <string name="new_high_score_toast">🎉 CONGRATULATIONS! NEW HIGH SCORE! 🏆</string>
+    <string name="new_high_score_result">🎉 CONGRATULATIONS!\nNEW DEVICE HIGH SCORE! 🏆</string>
+    <string name="bot_result_score">Bot Score: %1$d pts   |   Device Best: %2$d pts</string>
+
+    <string name="emo_anger">Anger!</string>
+    <string name="emo_tease">Tease!</string>
+    <string name="emo_smirk">Smirk!</string>
+    <string name="emo_happy">Happy!</string>
+    <string name="emo_revenge">Revenge!</string>
+    <string name="emo_shock">Shock!</string>
+    <string name="emo_fire">Fire!</string>
+    <string name="emo_respect">Respect!</string>
 </resources>

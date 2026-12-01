@@ -2,11 +2,11 @@
 
 ## Kya hai isme
 - Splash screen → animated logo + Start button
-- Menu screen → Settings (volume + vibration), Mode (Easy 3x3 / Moderate 4x4 / Hard 5x5), Rounds (1-10), Player names
-- Game screen → dynamic NxN board, blue/red glow turn indicator, random color allotment (once per match) + random symbol (X/O) allotment (fresh every round on the first click), live score
-- Result screen → winner announcement with trophy animation, Play Again / Main Menu
+- Menu screen → Settings (volume + vibration + theme), **Play Mode** (**Human vs Human** / **Human vs Bot** with Easy, Intermediate, Extreme levels), **Local Leaderboard** (read-only device-locked Bot High Score), Board Size (3x3 / 4x4 / 5x5), Rounds (1-10), Player names
+- Game screen → dynamic NxN board, blue/red glow turn indicator, random color allotment (once per match) + random symbol (X/O) allotment, live score, **8 emotion emoji reactions** on both players' sides in Human vs Human mode, and live Bot score / High Score celebration banner in Human vs Bot mode
+- Result screen → winner announcement with trophy animation, Bot score summary & animated **Congratulations New High Score** celebration, Play Again / Main Menu
 
-Koi backend, koi internet permission, koi third-party network call nahi hai. Sab kuch on-device SharedPreferences me store hota hai (sirf settings — volume/vibration). Match scores sirf current session ke RAM me rehte hain; app band karne pe reset ho jaate hain (future me agar match-history chahiye toh Room database add kar sakte ho — backend ki zaroorat wahan bhi nahi padegi).
+Koi backend, koi internet permission, koi third-party network call nahi hai. Sab kuch on-device `MODE_PRIVATE` SharedPreferences me store hota hai (settings + integrity-checked Bot High Score). Match scores sirf current session ke RAM me rehte hain aur Human vs Human matches leaderboard ko affect nahi karte.
 
 ## Security jo already handle hai
 - `android:exported="false"` har activity pe (sirf launcher activity exported hai, jo required hai)

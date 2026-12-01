@@ -123,16 +123,49 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent" />
 
+    <!-- Bot Score summary (Human vs Bot only) -->
+    <TextView
+        android:id="@+id/tvBotScoreSummary"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:textColor="@color/text_secondary"
+        android:textSize="14sp"
+        android:textStyle="bold"
+        android:layout_marginTop="10dp"
+        android:visibility="gone"
+        app:layout_constraintTop_toBottomOf="@id/tvFinalScore"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent" />
+
+    <!-- Animated Congratulations High Score card -->
+    <TextView
+        android:id="@+id/tvNewHighScoreCard"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:text="@string/new_high_score_result"
+        android:textColor="@color/gold"
+        android:textSize="16sp"
+        android:textStyle="bold"
+        android:gravity="center"
+        android:padding="14dp"
+        android:background="@drawable/bg_high_score_card"
+        android:layout_marginTop="14dp"
+        android:visibility="gone"
+        app:layout_constraintTop_toBottomOf="@id/tvBotScoreSummary"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintWidth_percent="0.86" />
+
     <Button
         android:id="@+id/btnPlayAgain"
         android:layout_width="0dp"
         android:layout_height="56dp"
-        android:layout_marginTop="48dp"
+        android:layout_marginTop="28dp"
         android:text="@string/play_again"
         android:textColor="#FFFFFF"
         android:textStyle="bold"
         android:background="@drawable/bg_button_gradient"
-        app:layout_constraintTop_toBottomOf="@id/tvFinalScore"
+        app:layout_constraintTop_toBottomOf="@id/tvNewHighScoreCard"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintWidth_percent="0.8" />
