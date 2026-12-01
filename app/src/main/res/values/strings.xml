@@ -58,11 +58,11 @@
     <!-- Bot mode, Local Leaderboard & Emoji reactions -->
     <string name="play_mode_label">Play Mode</string>
     <string name="mode_human_vs_human">👥 Human vs Human</string>
-    <string name="mode_human_vs_bot">🤖 Human vs Bot</string>
+    <string name="mode_human_vs_bot">🤖👤 Human vs Bot</string>
     <string name="bot_difficulty_label">Bot Difficulty</string>
-    <string name="bot_diff_easy">Easy  (~7/10 Human Win)</string>
-    <string name="bot_diff_intermediate">Intermediate  (~4/10 Human Win)</string>
-    <string name="bot_diff_extreme">Extreme  (~1-2/10 Human Win)</string>
+    <string name="bot_diff_easy">Easy ⭐</string>
+    <string name="bot_diff_intermediate">Intermediate ⭐⭐⭐</string>
+    <string name="bot_diff_extreme">Extreme ⭐⭐⭐⭐⭐</string>
     <string name="board_size_label">Board Size</string>
     <string name="board_3x3">3x3 · Classic</string>
     <string name="board_4x4">4x4 · Medium</string>
@@ -81,8 +81,8 @@
     <string name="bot_live_score">Score: %1$d pts</string>
     <string name="bot_device_best">🏆 Best: %1$d pts</string>
     <string name="new_high_score_toast">🎉 CONGRATULATIONS! NEW HIGH SCORE! 🏆</string>
-    <string name="new_high_score_result">🎉 CONGRATULATIONS!\nNEW DEVICE HIGH SCORE! 🏆</string>
-    <string name="bot_result_score">Bot Score: %1$d pts   |   Device Best: %2$d pts</string>
+    <string name="new_high_score_result">🎉 CONGRATULATIONS!\nNEW HIGH SCORE! 🏆</string>
+    <string name="bot_result_score">Bot Score: %1$d pts   |   User's Best: %2$d pts</string>
 
     <string name="emo_anger">Anger!</string>
     <string name="emo_tease">Tease!</string>
