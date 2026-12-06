@@ -58,11 +58,11 @@
     <!-- Bot mode, Local Leaderboard & Emoji reactions -->
     <string name="play_mode_label">Play Mode</string>
     <string name="mode_human_vs_human">👥 Human vs Human</string>
-    <string name="mode_human_vs_bot">🤖👤 Human vs Bot</string>
+    <string name="mode_human_vs_bot">👤🤖 Human vs Bot</string>
     <string name="bot_difficulty_label">Bot Difficulty</string>
     <string name="bot_diff_easy">Easy ⭐</string>
-    <string name="bot_diff_intermediate">Intermediate ⭐⭐⭐</string>
-    <string name="bot_diff_extreme">Extreme ⭐⭐⭐⭐⭐</string>
+    <string name="bot_diff_intermediate">Intermediate ⭐⭐</string>
+    <string name="bot_diff_extreme">Extreme ⭐⭐⭐</string>
     <string name="board_size_label">Board Size</string>
     <string name="board_3x3">3x3 · Classic</string>
     <string name="board_4x4">4x4 · Medium</string>
