@@ -82,7 +82,7 @@
     <string name="bot_device_best">🏆 Best: %1$d pts</string>
     <string name="new_high_score_toast">🎉 CONGRATULATIONS! NEW HIGH SCORE! 🏆</string>
     <string name="new_high_score_result">🎉 CONGRATULATIONS!\nNEW HIGH SCORE! 🏆</string>
-    <string name="bot_result_score">Bot Score: %1$d pts   |   User's Best: %2$d pts</string>
+    <string name="bot_result_score">Bot Score: %1$d pts   |   User\'s Best: %2$d pts</string>
 
     <string name="emo_anger">Anger!</string>
     <string name="emo_tease">Tease!</string>
@@ -92,4 +92,23 @@
     <string name="emo_shock">Shock!</string>
     <string name="emo_fire">Fire!</string>
     <string name="emo_respect">Respect!</string>
+
+    <!-- GitHub Auto-Updater Strings -->
+    <string name="check_for_updates">Check for Updates</string>
+    <string name="current_version">Version %1$s</string>
+    <string name="checking_updates">Checking for updates…</string>
+    <string name="update_available_title">New Version Available! 🚀</string>
+    <string name="update_available_msg">Version %1$s is now available (Current: %2$s).\n\nWhat\'s new:\n%3$s</string>
+    <string name="update_available_msg_simple">Version %1$s is now available (Current: %2$s).</string>
+    <string name="update_now">UPDATE NOW</string>
+    <string name="update_later">LATER</string>
+    <string name="up_to_date_title">App is Up to Date</string>
+    <string name="up_to_date_msg">You are using the latest version (v%1$s).</string>
+    <string name="update_error">Unable to check for updates. Please check your network connection.</string>
+    <string name="downloading_update_title">Downloading Update…</string>
+    <string name="downloading_update_msg">Downloading TicTacToe %1$s (%2$d%%)…</string>
+    <string name="update_failed">Download or installation failed. Please try again.</string>
+    <string name="install_perm_title">Permission Required</string>
+    <string name="install_perm_msg">Tic Tac Toe needs permission to install updates from unknown sources.</string>
+    <string name="grant_permission">Grant Permission</string>
 </resources>

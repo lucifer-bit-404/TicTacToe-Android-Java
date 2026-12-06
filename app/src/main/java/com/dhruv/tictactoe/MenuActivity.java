@@ -83,6 +83,9 @@ public class MenuActivity extends AppCompatActivity {
         setBotMode(false);
         refreshLocalLeaderboard();
 
+        // Silent background update check on menu launch
+        UpdateManager.checkForUpdates(this, false);
+
         // SeekBar progress 0-9 maps to rounds 1-10
         sbRounds.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
             @Override
@@ -116,7 +119,20 @@ public class MenuActivity extends AppCompatActivity {
         SeekBar sbVolume = dialogView.findViewById(R.id.sbVolume);
         Switch switchVibration = dialogView.findViewById(R.id.switchVibration);
         RadioGroup rgTheme = dialogView.findViewById(R.id.rgTheme);
+        View btnCheckUpdates = dialogView.findViewById(R.id.btnCheckUpdates);
+        TextView tvCurrentVersion = dialogView.findViewById(R.id.tvCurrentVersion);
         View btnContactUs = dialogView.findViewById(R.id.btnContactUs);
+
+        if (tvCurrentVersion != null) {
+            tvCurrentVersion.setText(getString(R.string.current_version, BuildConfig.VERSION_NAME));
+        }
+
+        if (btnCheckUpdates != null) {
+            btnCheckUpdates.setOnClickListener(v -> {
+                soundManager.playTap();
+                UpdateManager.checkForUpdates(MenuActivity.this, true);
+            });
+        }
 
         final int initialVolume = prefs.getVolume();
         final boolean initialVibration = prefs.isVibrationOn();
@@ -202,6 +218,7 @@ public class MenuActivity extends AppCompatActivity {
     protected void onResume() {
         super.onResume();
         refreshLocalLeaderboard();
+        UpdateManager.resumePendingInstall(this);
     }
 
     private void setBotMode(boolean botMode) {

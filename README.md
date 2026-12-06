@@ -2,11 +2,17 @@
 
 ## Kya hai isme
 - Splash screen → animated logo + Start button
-- Menu screen → Settings (volume + vibration + theme), **Play Mode** (**Human vs Human** / **Human vs Bot** with Easy, Intermediate, Extreme levels), **Local Leaderboard** (read-only device-locked Bot High Score), Board Size (3x3 / 4x4 / 5x5), Rounds (1-10), Player names
+- Menu screen → Settings (volume + vibration + theme + **Check for Updates**), **Play Mode** (**Human vs Human** / **Human vs Bot** with Easy, Intermediate, Extreme levels), **Local Leaderboard** (read-only device-locked Bot High Score), Board Size (3x3 / 4x4 / 5x5), Rounds (1-10), Player names
 - Game screen → dynamic NxN board, blue/red glow turn indicator, random color allotment (once per match) + random symbol (X/O) allotment, live score, **8 emotion emoji reactions** on both players' sides in Human vs Human mode, and live Bot score / High Score celebration banner in Human vs Bot mode
 - Result screen → winner announcement with trophy animation, Bot score summary & animated **Congratulations New High Score** celebration, Play Again / Main Menu
+- **In-App GitHub Auto-Updater (`UpdateManager`)** → Menu khulne par silent check aur Settings me manual "Check for Updates" button; nayi release milne par APK background me download karke Android package installer launch karta hai (bina website khole direct in-app update!)
 
-Koi backend, koi internet permission, koi third-party network call nahi hai. Sab kuch on-device `MODE_PRIVATE` SharedPreferences me store hota hai (settings + integrity-checked Bot High Score). Match scores sirf current session ke RAM me rehte hain aur Human vs Human matches leaderboard ko affect nahi karte.
+Gameplay 100% offline rehta hai (koi ads ya user tracking nahi). Internet permission sirf GitHub Releases (`releases/latest`) se app update check/download karne ke liye use hoti hai. Sab kuch on-device `MODE_PRIVATE` SharedPreferences me store hota hai (settings + integrity-checked Bot High Score). Match scores sirf current session ke RAM me rehte hain aur Human vs Human matches leaderboard ko affect nahi karte.
+
+## Future Release Banane ka Rule (Auto-Updater ke liye)
+1. `app/build.gradle` me `versionCode` increment karo (`3 -> 4 -> ...`) aur `versionName` set karo (jaise `"1.1.2"`).
+2. GitHub Release ka tag `v<versionName>` rakho (jaise `v1.1.2`) aur built APK asset ka naam **`TicTacToe.apk`** rakho.
+3. Existing users ko app ke andar hi automatic update notification mil jayega aur AppShelf ka `releases/latest/download/TicTacToe.apk` link bhi hamesha latest APK serve karega.
 
 ## Security jo already handle hai
 - `android:exported="false"` har activity pe (sirf launcher activity exported hai, jo required hai)
