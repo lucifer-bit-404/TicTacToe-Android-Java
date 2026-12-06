@@ -35,6 +35,7 @@ public class MenuActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        Prefs.applyAutoRotate(this);
         setContentView(R.layout.activity_menu);
 
         prefs = new Prefs(this);
@@ -118,6 +119,7 @@ public class MenuActivity extends AppCompatActivity {
         View dialogView = LayoutInflater.from(this).inflate(R.layout.dialog_settings, null);
         SeekBar sbVolume = dialogView.findViewById(R.id.sbVolume);
         Switch switchVibration = dialogView.findViewById(R.id.switchVibration);
+        Switch switchAutoRotate = dialogView.findViewById(R.id.switchAutoRotate);
         RadioGroup rgTheme = dialogView.findViewById(R.id.rgTheme);
         View btnCheckUpdates = dialogView.findViewById(R.id.btnCheckUpdates);
         TextView tvCurrentVersion = dialogView.findViewById(R.id.tvCurrentVersion);
@@ -136,14 +138,17 @@ public class MenuActivity extends AppCompatActivity {
 
         final int initialVolume = prefs.getVolume();
         final boolean initialVibration = prefs.isVibrationOn();
+        final boolean initialAutoRotate = prefs.isAutoRotateOn();
         final int initialThemeMode = prefs.getThemeMode();
 
         final int[] pendingVolume = { initialVolume };
         final boolean[] pendingVibration = { initialVibration };
+        final boolean[] pendingAutoRotate = { initialAutoRotate };
         final int[] pendingThemeMode = { initialThemeMode };
 
         sbVolume.setProgress(initialVolume);
         switchVibration.setChecked(initialVibration);
+        switchAutoRotate.setChecked(initialAutoRotate);
 
         if (initialThemeMode == AppCompatDelegate.MODE_NIGHT_YES) {
             rgTheme.check(R.id.rbThemeDark);
@@ -169,6 +174,11 @@ public class MenuActivity extends AppCompatActivity {
 
         switchVibration.setOnCheckedChangeListener((buttonView, isChecked) -> {
             pendingVibration[0] = isChecked;
+            soundManager.playTap();
+        });
+
+        switchAutoRotate.setOnCheckedChangeListener((buttonView, isChecked) -> {
+            pendingAutoRotate[0] = isChecked;
             soundManager.playTap();
         });
 
@@ -202,6 +212,8 @@ public class MenuActivity extends AppCompatActivity {
                     soundManager.playTap();
                     prefs.setVolume(pendingVolume[0]);
                     prefs.setVibrationOn(pendingVibration[0]);
+                    prefs.setAutoRotateOn(pendingAutoRotate[0]);
+                    Prefs.applyAutoRotate(MenuActivity.this);
                     if (pendingThemeMode[0] != prefs.getThemeMode()) {
                         prefs.setThemeMode(pendingThemeMode[0]);
                         AppCompatDelegate.setDefaultNightMode(pendingThemeMode[0]);

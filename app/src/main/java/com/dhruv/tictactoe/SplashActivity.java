@@ -14,6 +14,7 @@ public class SplashActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        Prefs.applyAutoRotate(this);
         setContentView(R.layout.activity_splash);
 
         TextView cross = findViewById(R.id.tvLogoCross);

@@ -28,6 +28,7 @@ public class ResultActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        Prefs.applyAutoRotate(this);
         setContentView(R.layout.activity_result);
 
         soundManager = new SoundManager(this);

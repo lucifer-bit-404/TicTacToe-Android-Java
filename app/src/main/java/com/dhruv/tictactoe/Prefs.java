@@ -18,6 +18,7 @@ public class Prefs {
     private static final String KEY_VOLUME = "volume";
     private static final String KEY_VIBRATION = "vibration";
     private static final String KEY_THEME_MODE = "theme_mode";
+    private static final String KEY_AUTO_ROTATE = "auto_rotate";
 
     private static final String KEY_BOT_HIGH_SCORE = "bot_high_score";
     private static final String KEY_BOT_HIGH_HOLDER = "bot_high_holder";
@@ -61,6 +62,25 @@ public class Prefs {
 
     public void setThemeMode(int mode) {
         prefs.edit().putInt(KEY_THEME_MODE, mode).apply();
+    }
+
+    public boolean isAutoRotateOn() {
+        return prefs.getBoolean(KEY_AUTO_ROTATE, true);
+    }
+
+    public void setAutoRotateOn(boolean on) {
+        prefs.edit().putBoolean(KEY_AUTO_ROTATE, on).apply();
+    }
+
+    public static void applyAutoRotate(android.app.Activity activity) {
+        if (activity != null) {
+            Prefs prefs = new Prefs(activity);
+            if (prefs.isAutoRotateOn()) {
+                activity.setRequestedOrientation(android.content.pm.ActivityInfo.SCREEN_ORIENTATION_FULL_SENSOR);
+            } else {
+                activity.setRequestedOrientation(android.content.pm.ActivityInfo.SCREEN_ORIENTATION_PORTRAIT);
+            }
+        }
     }
 
     /**

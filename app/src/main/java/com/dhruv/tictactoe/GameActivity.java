@@ -94,6 +94,7 @@ public class GameActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        Prefs.applyAutoRotate(this);
         setContentView(R.layout.activity_game);
 
         boardSize = clamp(getIntentExtraSafe(EXTRA_BOARD_SIZE, 3), 3, 5);
